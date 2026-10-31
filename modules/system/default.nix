@@ -11,5 +11,6 @@
     ./desktop
     ./ly.nix
     ./gaming-graphics.nix
+    ./fingerprint.nix
   ];
 }

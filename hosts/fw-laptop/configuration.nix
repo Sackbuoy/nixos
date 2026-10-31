@@ -63,6 +63,10 @@
       chargerTurbo = "auto";
     };
 
+    # Fingerprint reader (Goodix, Framework 13 AMD)
+    # After rebuild: fprintd-enroll sackbuoy
+    fingerprint.enable = true;
+
     # Keyboard remapping
     keyd = {
       enable = true;
