@@ -73,7 +73,7 @@ in {
 
       initContent = ''
         ${optionalString cfg.enableTmuxAutostart ''
-          if [ -z "$TMUX" ] && [ "$TERM_PROGRAM" != "herdr" ]; then tmux; fi
+          if [ -z "$TMUX" ] && [ "$HERDR_ENV" != "1" ]; then tmux; fi
         ''}
 
         # Vi mode keybindings
