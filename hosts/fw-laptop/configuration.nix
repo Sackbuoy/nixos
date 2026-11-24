@@ -8,7 +8,6 @@
   imports = [
     ./hardware-configuration.nix
     ./networking.nix
-    ./nfs.nix
     inputs.nixos-hardware.nixosModules.framework-13-7040-amd
   ];
 
