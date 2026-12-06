@@ -45,24 +45,22 @@
       userEmail = "cameronkientz@proton.me";
       enableLfs = true;
       enableCredentialStore = true;
+      # Sign personal commits everywhere by default
+      signing = {
+        enable = true;
+        key = "~/.ssh/id_ed25519.pub";
+        format = "ssh";
+      };
       conditionalIncludes = [
         {
+          # Work (GitLab): work identity, no signing
           condition = "gitdir:~/Dev/workin/realm/";
           contents = {
+            commit.gpgsign = false;
+            tag.gpgsign = false;
             user = {
               name = "Cameron Kientz";
               email = "cameron@realm.security";
-            };
-          };
-        }
-        {
-          condition = "gitdir:~/Dev/goofin/";
-          contents = {
-            commit.gpgsign = true;
-            gpg.format = "ssh";
-            user = {
-              email = "cameronkientz@proton.me";
-              signingkey = "~/.ssh/id_ed25519";
             };
           };
         }

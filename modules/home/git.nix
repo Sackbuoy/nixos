@@ -42,6 +42,16 @@ in {
         default = "ssh";
         description = "Signing format (ssh or gpg)";
       };
+
+      allowedSigners = mkOption {
+        type = types.listOf types.str;
+        # Public keys registered on GitHub (cam-framework, Mac, cam-desktop)
+        default = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKVZmpvAv0jIyJHadj91v0xv78uXbQ/ReNRmoyMmu253"
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDTYYDi8lyfmCVW23Nw8fxXn72CuG+i68FP4PckppKo3"
+        ];
+        description = "SSH public keys trusted for userEmail when verifying signatures locally (git log --show-signature)";
+      };
     };
 
     enableDelta = mkOption {
@@ -84,6 +94,16 @@ in {
   };
 
   config = mkIf cfg.enable {
+    # Helper to generate a key and register it on GitHub for auth + signing
+    home.file."${config.home.homeDirectory}/.bin/git-signing-setup" = mkIf cfg.signing.enable {
+      source = ./scripts/git-signing-setup.sh;
+      executable = true;
+    };
+
+    xdg.configFile."git/allowed_signers" = mkIf (cfg.signing.enable && cfg.signing.format == "ssh") {
+      text = concatMapStrings (key: "${cfg.userEmail} namespaces=\"git\" ${key}\n") cfg.signing.allowedSigners;
+    };
+
     programs.delta = mkIf cfg.enableDelta {
       enable = true;
       enableGitIntegration = true;
@@ -138,6 +158,9 @@ in {
           commit.gpgsign = true;
           gpg.format = cfg.signing.format;
           user.signingkey = cfg.signing.key;
+        })
+        (mkIf (cfg.signing.enable && cfg.signing.format == "ssh") {
+          gpg.ssh.allowedSignersFile = "${config.xdg.configHome}/git/allowed_signers";
         })
 
         # Credential helper
