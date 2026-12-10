@@ -9,5 +9,6 @@ with pkgs; [
   rancher
   stern
   cilium-cli
+  hubble
   # helm-ls
 ]

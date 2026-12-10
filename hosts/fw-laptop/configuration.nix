@@ -158,24 +158,6 @@
   };
 
   # ============================================================================
-  # Systemd Services
-  # ============================================================================
-
-  # Fix network after suspend
-  systemd.services.fix-network-after-suspend = {
-    description = "Fix network after suspend";
-    wantedBy = ["suspend.target"];
-    after = ["suspend.target"];
-    script = ''
-      ${pkgs.systemd}/bin/systemctl restart NetworkManager
-    '';
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
-  };
-
-  # ============================================================================
   # Environment
   # ============================================================================
 
