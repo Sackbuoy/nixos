@@ -91,6 +91,11 @@
         enableBlurBehind = true;
         lockOnSuspend = true;
         showSessionButtonsOnLockScreen = true;
+        # Start PAM as soon as the lock screen appears so the fingerprint
+        # reader is live immediately (password still works in parallel via
+        # pam-fprint-grosshack). Leave allowPasswordWithFprintd off: it grabs
+        # the sensor itself and would fight grosshack for it.
+        autoStartAuth = true;
       };
 
       # UI settings

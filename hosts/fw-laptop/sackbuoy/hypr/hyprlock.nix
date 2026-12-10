@@ -8,6 +8,11 @@
         no_fade_in = false;
       };
 
+      # hyprlock talks to fprintd directly, in parallel with the password field
+      auth = {
+        "fingerprint:enabled" = true;
+      };
+
       background = [
         {
           path = "~/.config/nixos/wallpapers/pretty.jpg";
