@@ -14,6 +14,11 @@
     (wf-recorder.override {ffmpeg = ffmpeg_8;})
   ];
 
+  # Polkit agent for GUI authentication dialogs (password or fingerprint).
+  # Runs as a systemd user service bound to graphical-session.target, which
+  # niri's session brings up.
+  services.hyprpolkitagent.enable = true;
+
   xdg.configFile."niri/config.kdl".text = ''
     switch-events {
       lid-close {
@@ -180,8 +185,7 @@
     // ── Startup ──────────────────────────────────────────────────
     // Noctalia shell (replaces waybar, handles wallpaper, idle, night light, etc.)
     spawn-at-startup "noctalia-shell"
-    // Polkit agent for authentication dialogs
-    spawn-at-startup "systemctl" "--user" "start" "hyprpolkitagent"
+    // Polkit agent: started by home-manager's services.hyprpolkitagent
 
     // ── Keybinds ─────────────────────────────────────────────────
     binds {
