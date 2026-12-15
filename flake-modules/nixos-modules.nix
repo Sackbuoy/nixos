@@ -9,6 +9,7 @@
     power = import ../modules/system/power.nix;
     keyd = import ../modules/system/keyd.nix;
     ly = import ../modules/system/ly.nix;
+    noctalia-greeter = import ../modules/system/noctalia-greeter.nix;
 
     # Desktop modules
     desktop-common = import ../modules/system/desktop/common.nix;

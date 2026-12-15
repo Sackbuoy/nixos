@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   services.displayManager.ly = {
-    enable = true;
+    enable = false;
     settings = {
       animation = "matrix";
       # hide_borders = true;

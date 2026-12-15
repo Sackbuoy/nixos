@@ -10,6 +10,7 @@
     ./keyd.nix
     ./desktop
     ./ly.nix
+    ./noctalia-greeter.nix
     ./gaming-graphics.nix
     ./fingerprint.nix
   ];
