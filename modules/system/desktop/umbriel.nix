@@ -29,6 +29,17 @@ in {
 
     programs.umbriel.enable = true;
 
+    # Upstream ships share/xdg-desktop-portal/umbriel-portals.conf, but the
+    # generic /etc/xdg/xdg-desktop-portal/portals.conf from desktop/common.nix
+    # is searched first and wins (gnome default, gtk FileChooser). Writing
+    # the desktop-specific file to /etc/xdg restores upstream's preferences
+    # for the Umbriel session only. Luciole's picker falls back to gtk when
+    # it isn't installed.
+    xdg.portal.config.umbriel = {
+      default = ["umbriel" "gtk"];
+      "org.freedesktop.impl.portal.FileChooser" = ["luciole" "gtk"];
+    };
+
     # Session file is share/wayland-sessions/umbriel.desktop
     services.displayManager.defaultSession = mkIf cfg.setAsDefault "umbriel";
   };

@@ -17,6 +17,12 @@ in {
       description = "Default browser desktop file";
     };
 
+    defaultFileManager = mkOption {
+      type = types.str;
+      default = "org.gnome.Nautilus.desktop";
+      description = "Default file manager desktop file (handles inode/directory)";
+    };
+
     defaultEmailClient = mkOption {
       type = types.str;
       default = "proton-mail.desktop";
@@ -50,6 +56,8 @@ in {
 
         "x-scheme-handler/mailto" = cfg.defaultEmailClient;
         "x-scheme-handler/proton-inbox" = cfg.defaultEmailClient;
+
+        "inode/directory" = cfg.defaultFileManager;
 
         "video/mp4" = "mpv.desktop";
         "video/x-matroska" = "mpv.desktop";

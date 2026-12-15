@@ -4,6 +4,7 @@
 {
   inputs,
   pkgs,
+  lib,
   ...
 }: let
   noctalia = args: "spawn noctalia-shell ipc call ${args}";
@@ -19,6 +20,93 @@
     "spawn ${pkgs.writeShellScript "umbriel-focus-${dir}-or-workspace" ''
       umbriel msg window-focus-${dir} 2>/dev/null || umbriel msg workspace-${ws}
     ''}";
+
+  # screengrab <shot|record> <file|clip>
+  # Drag a region, or click a window to grab all of it (Esc cancels).
+  # Recording toggles: running the
+  # record mode again (either variant) stops the current recording.
+  #   shot file   -> ~/Pictures/Screenshots/*.png
+  #   shot clip   -> PNG image on the clipboard
+  #   record file -> ~/Videos/ScreenRecordings/*.mp4
+  #   record clip -> mp4 in ~/.cache/screengrab, file URI on the clipboard
+  #                  (paste into chat apps / file managers)
+  screengrab = pkgs.writeShellApplication {
+    name = "screengrab";
+    runtimeInputs = with pkgs; [
+      grim
+      slurp
+      wl-clipboard
+      (wf-recorder.override {ffmpeg = ffmpeg_8;})
+      jq
+      libnotify
+      procps
+    ];
+    text = ''
+      kind=''${1:?usage: screengrab <shot|record> <file|clip>}
+      dest=''${2:?usage: screengrab <shot|record> <file|clip>}
+      stamp=$(date +%Y-%m-%d_%H-%M-%S)
+
+      # Stop an in-progress recording; the recording process finishes up.
+      if [[ $kind == record ]] && pgrep -x wf-recorder >/dev/null; then
+        pkill -INT -x wf-recorder
+        exit 0
+      fi
+
+      # Boxes of every visible window in global layout coords: slurp reads
+      # them from stdin so a plain click snaps to a window, a drag is free.
+      # Window x/y may be output-local; add the output offset when they fall
+      # outside that output's global rect.
+      boxes=$(jq -rn \
+        --argjson wins "$(umbriel windows --json)" \
+        --argjson outs "$(umbriel outputs --json)" '
+        $wins[]
+        | select(.visible and (.minimized | not))
+        | . as $w
+        | ($outs[] | select(.name == $w.output)) as $o
+        | ($o.position.x) as $ox | ($o.position.y) as $oy
+        | (if $w.x >= $ox and $w.x < $ox + $o.logical_size.width
+           then $w.x else $w.x + $ox end) as $x
+        | (if $w.y >= $oy and $w.y < $oy + $o.logical_size.height
+           then $w.y else $w.y + $oy end) as $y
+        | "\($x),\($y) \($w.w)x\($w.h) \($w.app_id)"')
+
+      geom=$(slurp -d <<<"$boxes") || exit 0
+
+      case "$kind:$dest" in
+        shot:file)
+          dir=$HOME/Pictures/Screenshots
+          mkdir -p "$dir"
+          grim -g "$geom" "$dir/$stamp.png"
+          notify-send -i "$dir/$stamp.png" "Screenshot saved" "$dir/$stamp.png"
+          ;;
+        shot:clip)
+          grim -g "$geom" - | wl-copy --type image/png
+          notify-send "Screenshot copied to clipboard"
+          ;;
+        record:*)
+          if [[ $dest == clip ]]; then
+            dir=''${XDG_CACHE_HOME:-$HOME/.cache}/screengrab
+          else
+            dir=$HOME/Videos/ScreenRecordings
+          fi
+          mkdir -p "$dir"
+          out="$dir/$stamp.mp4"
+          notify-send "Recording started" "Press the record bind again to stop"
+          wf-recorder -g "$geom" -f "$out" || true
+          if [[ $dest == clip ]]; then
+            wl-copy --type text/uri-list "file://$out"
+            notify-send "Recording copied to clipboard" "$out"
+          else
+            notify-send "Recording saved" "$out"
+          fi
+          ;;
+        *)
+          echo "usage: screengrab <shot|record> <file|clip>" >&2
+          exit 2
+          ;;
+      esac
+    '';
+  };
 in {
   imports = [inputs.umbriel.homeModules.default];
 
@@ -167,6 +255,28 @@ in {
           repeat = false;
         };
         "Mod+Space" = noctalia "launcher toggle";
+        "Mod+E" = {
+          action = "spawn luciole";
+          repeat = false;
+        };
+
+        # Capture: drag a region or click a window (Esc cancels). Shift = clipboard.
+        "Mod+P" = {
+          action = "spawn ${lib.getExe screengrab} shot file";
+          repeat = false;
+        };
+        "Mod+Shift+P" = {
+          action = "spawn ${lib.getExe screengrab} shot clip";
+          repeat = false;
+        };
+        "Mod+R" = {
+          action = "spawn ${lib.getExe screengrab} record file";
+          repeat = false;
+        };
+        "Mod+Shift+R" = {
+          action = "spawn ${lib.getExe screengrab} record clip";
+          repeat = false;
+        };
         "Mod+C" = {
           action = "window-close";
           repeat = false;

@@ -191,7 +191,7 @@
     binds {
         // ── Application launchers ────────────────────────────────
         Mod+Return { spawn "foot"; }
-        Mod+E      { spawn "nautilus"; }
+        Mod+E      { spawn "luciole"; }
 
         // ── Noctalia shell controls ──────────────────────────────
         // App launcher (replaces fuzzel)

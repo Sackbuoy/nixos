@@ -29,6 +29,7 @@
     };
     # No nixpkgs.follows: keeps hits on the noctalia.cachix.org binary cache
     umbriel.url = "github:noctalia-dev/umbriel";
+    luciole.url = "github:noctalia-dev/luciole";
     bootvine = {
       url = "git+https://codeberg.org/wvhulle/bootvine";
       inputs.nixpkgs.follows = "nixpkgs";

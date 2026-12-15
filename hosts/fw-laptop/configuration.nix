@@ -9,6 +9,7 @@
     ./hardware-configuration.nix
     ./networking.nix
     inputs.nixos-hardware.nixosModules.framework-13-7040-amd
+    inputs.luciole.nixosModules.default
   ];
 
   # ============================================================================
@@ -79,6 +80,7 @@
       enable = true;
       defaultBrowser = "zen.desktop";
       defaultEmailClient = "proton-mail.desktop";
+      defaultFileManager = "dev.noctalia.luciole.desktop";
       hyprland.enable = true;
       niri.enable = true; # kept as a fallback session
       umbriel = {
@@ -131,6 +133,12 @@
     gamescopeSession.enable = true;
   };
   programs.localsend.enable = true;
+  # Noctalia's file manager; also provides org.freedesktop.FileManager1
+  # ("show in folder") and is the inode/directory default (see desktop above)
+  programs.luciole = {
+    enable = true;
+    package = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
 
   # ============================================================================
   # Services
