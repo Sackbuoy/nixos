@@ -7,7 +7,8 @@
   imports = [
     # Host-specific desktop configurations
     # ./hypr
-    ./niri
+    ./niri # still provides grim/cliphist/wf-recorder + polkit agent
+    ./umbriel
     ./noctalia # Noctalia shell (replaces waybar, fuzzel, wayle, etc.)
     # ./wofi # Replaced by Noctalia launcher
     # ./fuzzel # Replaced by Noctalia launcher

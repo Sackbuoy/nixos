@@ -4,5 +4,6 @@
     ./common.nix
     ./hyprland.nix
     ./niri.nix
+    ./umbriel.nix
   ];
 }

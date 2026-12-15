@@ -80,7 +80,8 @@
       defaultBrowser = "zen.desktop";
       defaultEmailClient = "proton-mail.desktop";
       hyprland.enable = true;
-      niri = {
+      niri.enable = true; # kept as a fallback session
+      umbriel = {
         enable = true;
         setAsDefault = true;
       };

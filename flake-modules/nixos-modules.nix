@@ -15,6 +15,7 @@
     desktop-common = import ../modules/system/desktop/common.nix;
     desktop-hyprland = import ../modules/system/desktop/hyprland.nix;
     desktop-niri = import ../modules/system/desktop/niri.nix;
+    desktop-umbriel = import ../modules/system/desktop/umbriel.nix;
     desktop = import ../modules/system/desktop;
 
     # Bundle: all system modules
