@@ -170,6 +170,12 @@ in {
         gap = 2;
         extent_presets = [0.333 0.5 0.667];
         scrolling.default_extent_fraction = 0.5;
+        # Cancel the outer edge padding (gap + border_width = 3px) on the left
+        # so the leftmost window's content touches the screen edge: slamming
+        # the pointer left then lands on the window (e.g. Zen's auto-hiding
+        # sidebar) instead of the compositor-owned gap. Keep in sync with
+        # gap/border_width.
+        struts.left = -3;
       };
 
       # ── Appearance ─────────────────────────────────────────────
