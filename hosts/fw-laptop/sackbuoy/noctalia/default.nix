@@ -14,6 +14,9 @@
   programs.noctalia-shell = {
     enable = true;
 
+    # Initial settings only, used when ~/.config/noctalia/settings.json is
+    # missing; after that Noctalia's settings UI owns the file (see the
+    # noctaliaSeedSettings activation below).
     settings = {
       # Bar configuration - top position like current waybar
       bar = {
@@ -27,58 +30,6 @@
         frameRadius = 12;
         outerCorners = true;
 
-        widgets = {
-          left = [
-            {
-              id = "Launcher";
-            }
-            {
-              id = "Clock";
-              formatHorizontal = "h:mm AP ddd, MMM dd";
-            }
-            {
-              id = "ActiveWindow";
-            }
-            {
-              id = "MediaMini";
-            }
-          ];
-          center = [
-            {
-              id = "Workspace";
-              hideUnoccupied = false;
-              labelMode = "none";
-            }
-          ];
-          right = [
-            {
-              id = "Tray";
-            }
-            {
-              id = "NotificationHistory";
-            }
-            {
-              id = "Battery";
-              alwaysShowPercentage = true;
-              warningThreshold = 30;
-            }
-            {
-              id = "Volume";
-            }
-            {
-              id = "Brightness";
-            }
-            {
-              id = "Network";
-            }
-            {
-              id = "Bluetooth";
-            }
-            {
-              id = "ControlCenter";
-            }
-          ];
-        };
       };
 
       dock = {
@@ -191,26 +142,19 @@
     };
   };
 
-  # Keep settings.json writable so changes made in Noctalia's settings UI
-  # persist. Instead of symlinking a read-only file, deep-merge the Nix
-  # settings above onto the live file on every activation (incl. boot):
-  # keys set in Nix win; everything else (color scheme, etc.) is left as
-  # the UI saved it. Arrays (e.g. bar widgets) are replaced wholesale.
+  # Noctalia owns settings.json: edits made in its settings UI are never
+  # overwritten. The Nix `settings` above are only a seed, written when the
+  # file doesn't exist yet (fresh install, or after deleting it to reset).
+  # Changing them here does NOT affect an existing settings.json.
   xdg.configFile."noctalia/settings.json".enable = lib.mkForce false;
-  home.activation.noctaliaMutableSettings = lib.hm.dag.entryAfter ["linkGeneration"] (let
+  home.activation.noctaliaSeedSettings = lib.hm.dag.entryAfter ["linkGeneration"] (let
     nixSettings = (pkgs.formats.json {}).generate "noctalia-settings.json" config.programs.noctalia-shell.settings;
-    jq = "${pkgs.jq}/bin/jq";
   in ''
     f="${config.xdg.configHome}/noctalia/settings.json"
-    run mkdir -p "$(dirname "$f")"
-    # Replace a leftover read-only symlink from the old setup.
+    # Replace a leftover read-only symlink from the old home-manager setup.
     if [ -L "$f" ]; then run rm "$f"; fi
-    if [ -s "$f" ] && ${jq} -e . "$f" >/dev/null 2>&1; then
-      tmp="$(mktemp)"
-      ${jq} -s '.[0] * .[1]' "$f" ${nixSettings} > "$tmp"
-      run install -m644 "$tmp" "$f"
-      rm -f "$tmp"
-    else
+    if [ ! -e "$f" ]; then
+      run mkdir -p "$(dirname "$f")"
       run install -m644 ${nixSettings} "$f"
     fi
   '');
