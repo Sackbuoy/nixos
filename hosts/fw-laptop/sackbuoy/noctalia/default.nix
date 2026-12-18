@@ -1,6 +1,8 @@
 # Noctalia Shell configuration
 # A sleek and minimal desktop shell for Wayland (works with Hyprland and Niri)
 {
+  config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -187,5 +189,52 @@
         enforceMinimum = true;
       };
     };
+  };
+
+  # Keep settings.json writable so changes made in Noctalia's settings UI
+  # persist. Instead of symlinking a read-only file, deep-merge the Nix
+  # settings above onto the live file on every activation (incl. boot):
+  # keys set in Nix win; everything else (color scheme, etc.) is left as
+  # the UI saved it. Arrays (e.g. bar widgets) are replaced wholesale.
+  xdg.configFile."noctalia/settings.json".enable = lib.mkForce false;
+  home.activation.noctaliaMutableSettings = lib.hm.dag.entryAfter ["linkGeneration"] (let
+    nixSettings = (pkgs.formats.json {}).generate "noctalia-settings.json" config.programs.noctalia-shell.settings;
+    jq = "${pkgs.jq}/bin/jq";
+  in ''
+    f="${config.xdg.configHome}/noctalia/settings.json"
+    run mkdir -p "$(dirname "$f")"
+    # Replace a leftover read-only symlink from the old setup.
+    if [ -L "$f" ]; then run rm "$f"; fi
+    if [ -s "$f" ] && ${jq} -e . "$f" >/dev/null 2>&1; then
+      tmp="$(mktemp)"
+      ${jq} -s '.[0] * .[1]' "$f" ${nixSettings} > "$tmp"
+      run install -m644 "$tmp" "$f"
+      rm -f "$tmp"
+    else
+      run install -m644 ${nixSettings} "$f"
+    fi
+  '');
+
+  # Sync the Noctalia avatar (~/.face) into AccountsService so noctalia-greeter
+  # can show it. The greeter can't read ~/.face directly (home is 0700);
+  # SetIconFile makes accounts-daemon copy it into /var/lib/AccountsService/icons.
+  systemd.user.services.sync-avatar = {
+    Unit.Description = "Sync ~/.face to AccountsService user icon";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.writeShellScript "sync-avatar" ''
+        [ -f "$HOME/.face" ] || exit 0
+        exec ${pkgs.systemd}/bin/busctl call --system org.freedesktop.Accounts \
+          "/org/freedesktop/Accounts/User$(${pkgs.coreutils}/bin/id -u)" \
+          org.freedesktop.Accounts.User SetIconFile s "$HOME/.face"
+      ''}";
+    };
+    Install.WantedBy = ["default.target"];
+  };
+
+  systemd.user.paths.sync-avatar = {
+    Unit.Description = "Watch ~/.face for avatar changes";
+    Path.PathChanged = "%h/.face";
+    Install.WantedBy = ["default.target"];
   };
 }

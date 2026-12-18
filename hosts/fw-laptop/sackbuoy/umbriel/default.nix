@@ -9,18 +9,6 @@
 }: let
   noctalia = args: "spawn noctalia-shell ipc call ${args}";
 
-  # Focus the neighbouring window; at the workspace edge, switch workspace
-  # instead. `umbriel msg` exits non-zero when no window lies that way.
-  focusOrWorkspace = dir: let
-    ws =
-      if dir == "left"
-      then "previous"
-      else "next";
-  in
-    "spawn ${pkgs.writeShellScript "umbriel-focus-${dir}-or-workspace" ''
-      umbriel msg window-focus-${dir} 2>/dev/null || umbriel msg workspace-${ws}
-    ''}";
-
   # screengrab <shot|record> <file|clip>
   # Drag a region, or click a window to grab all of it (Esc cancels).
   # Recording toggles: running the
@@ -138,12 +126,13 @@ in {
           natural_scroll = true;
           scroll_factor = 0.2;
           click_method = "clickfinger";
-          # left/right follow the horizontal workspace_axis set on each output
+          # Workspaces are stacked vertically (workspace_axis on each output),
+          # so up/down swipes switch workspaces. Left/right unbound for now.
           gestures.three_finger = {
-            left = "workspaces";
-            right = "workspaces";
-            up = "overview";
-            down = "overview";
+            up = "workspaces";
+            down = "workspaces";
+            left = "none";
+            right = "none";
           };
         };
         mouse.sensitivity = -0.3;
@@ -153,24 +142,24 @@ in {
       # ── Outputs ────────────────────────────────────────────────
       # Left to right: Left external | Right external | Framework laptop
       # Check names with: umbriel outputs
-      # workspace_axis = "horizontal": workspaces sit side by side, so the
-      # three-finger left/right "workspaces" swipe switches between them.
+      # workspace_axis = "vertical": workspaces stack top to bottom (niri-style),
+      # switched with three-finger up/down swipes and Mod+J/K.
       output = {
         "Dell Inc. DELL P2419HC 6C9ZJ73" = {
           mode = "1920x1080@60";
           position = [(-3840) 0];
-          workspace_axis = "horizontal";
+          workspace_axis = "vertical";
         };
         "Dell Inc. DELL P2425H BJX1B64" = {
           mode = "1920x1080@60";
           position = [(-1920) 0];
-          workspace_axis = "horizontal";
+          workspace_axis = "vertical";
         };
         "eDP-1" = {
           mode = "2880x1920@120";
           scale = 2.0;
           position = [0 0];
-          workspace_axis = "horizontal";
+          workspace_axis = "vertical";
           focus_at_startup = true;
         };
       };
@@ -249,7 +238,16 @@ in {
       # ── Keybinds (starter set) ─────────────────────────────────
       # Defining this table replaces Umbriel's built-in binds entirely.
       # Minimal "can drive the session" set; full port from niri comes next.
-      keybinds = {
+      keybinds =
+        # ── Workspaces 1-9 on the focused output (as in niri) ──────
+        # Alt+N focuses workspace N; Alt+Shift+N moves the window there.
+        lib.listToAttrs (lib.concatMap (n: let
+            i = toString n;
+          in [
+            (lib.nameValuePair "Alt+${i}" "workspace-switch --index ${i}")
+            (lib.nameValuePair "Alt+Shift+${i}" "window-move-to-workspace --index ${i}")
+          ]) (lib.range 1 9))
+        // {
         "Mod+Return" = {
           action = "spawn foot";
           repeat = false;
@@ -294,10 +292,23 @@ in {
           repeat = false;
         };
 
-        "Mod+H" = focusOrWorkspace "left";
-        "Mod+J" = "window-focus-down";
-        "Mod+K" = "window-focus-up";
-        "Mod+L" = focusOrWorkspace "right";
+        # ── Focus (vim-style; J/K cross into the workspace below/above) ──
+        "Mod+H" = "window-focus-left";
+        "Mod+J" = "window-focus-or-workspace-down";
+        "Mod+K" = "window-focus-or-workspace-up";
+        "Mod+L" = "window-focus-right";
+
+        # ── Move windows (J/K carry the window into the next workspace) ──
+        "Mod+Shift+H" = "window-move-left";
+        "Mod+Shift+J" = "window-move-or-workspace-down";
+        "Mod+Shift+K" = "window-move-or-workspace-up";
+        "Mod+Shift+L" = "window-move-right";
+
+        # ── Monitors: focus / move window ──────────────────────────
+        "Ctrl+Shift+H" = "output-focus-left";
+        "Ctrl+Shift+L" = "output-focus-right";
+        "Ctrl+Shift+Mod+H" = "window-move-to-output-left";
+        "Ctrl+Shift+Mod+L" = "window-move-to-output-right";
 
         "XF86AudioMute" = {
           action = noctalia "volume muteOutput";
