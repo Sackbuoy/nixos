@@ -144,7 +144,20 @@
   # Services
   # ============================================================================
 
-  services.tailscale.enable = true;
+  services.tailscale = {
+    enable = true;
+    # Loosens NixOS's reverse-path filter so replies from the router's
+    # subnet route aren't dropped.
+    useRoutingFeatures = "client";
+    # Applied with `tailscale set` on every boot, so it's declarative.
+    extraSetFlags = ["--accept-routes"];
+    openFirewall = true; # UDP 41641 for direct peer connections
+  };
+
+  # Lets Tailscale handle only its own names (*.ts.net) instead of
+  # taking over /etc/resolv.conf.
+  services.resolved.enable = true;
+
   services.openssh.enable = true;
   services.printing.enable = false;
   services.flatpak.enable = false;
