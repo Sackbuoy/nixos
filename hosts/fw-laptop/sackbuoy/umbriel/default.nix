@@ -226,6 +226,13 @@ in {
           default_floating = true;
         }
         {
+          # Claude Desktop (Electron) keeps sending activation requests, and
+          # with general.focus_on_activate = true each one yanks focus back to
+          # its workspace. Opt it out; clicking it/its notifications still works.
+          match.app_id = "^[Cc]laude$";
+          focus_on_activate = false;
+        }
+        {
           match.app_id = "^toolbarApp$";
           default_floating = true;
         }
