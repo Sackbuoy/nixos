@@ -16,7 +16,6 @@ in
     with pkgs; [
       signal-desktop
       protonmail-desktop
-      electron-mail
       spotify-player
       discord-wrapped
       zoom-us

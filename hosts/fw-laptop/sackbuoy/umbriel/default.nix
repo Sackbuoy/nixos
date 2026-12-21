@@ -266,6 +266,11 @@ in {
           repeat = false;
         };
         "Mod+Space" = noctalia "launcher toggle";
+        # Clipboard history (as in niri)
+        "Mod+V" = {
+          action = noctalia "launcher clipboard";
+          repeat = false;
+        };
         "Mod+E" = {
           action = "spawn luciole";
           repeat = false;
