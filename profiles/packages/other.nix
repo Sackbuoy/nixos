@@ -72,8 +72,10 @@ with pkgs; [
   feh
 
   gdb
-  helix
   lldb
 
   nix-output-monitor
+  _1password-cli
+
+  localsend
 ]

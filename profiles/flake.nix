@@ -43,6 +43,7 @@
               "ticktick"
               "terraform"
               "claude-code"
+              "1password-cli"
             ];
         };
       };
