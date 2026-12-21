@@ -21,8 +21,10 @@ with lib; let
     order = config.security.pam.services.${service}.rules.auth.unix.order - 10;
     control = "sufficient";
     modulePath = "${grosshack}/lib/security/pam_fprintd_grosshack.so";
-    # seconds per fingerprint attempt (parser max is 99); a timeout resets the
-    # prompt, so keep it long enough to type a password comfortably
+    # seconds per fingerprint attempt (parser patched to allow up to 6 digits).
+    # Once it expires the module gives up and only the password works until
+    # the PAM conversation restarts -- noctalia's lock screen never restarts
+    # it on its own, so this must outlast how long the screen stays locked.
     settings.timeout = cfg.timeout;
   };
 in {
@@ -41,8 +43,8 @@ in {
     };
 
     timeout = mkOption {
-      type = types.ints.between 10 99;
-      default = 99;
+      type = types.ints.between 10 999999;
+      default = 86400; # 24h
       description = "Seconds to wait for a fingerprint before falling back to password only.";
     };
   };

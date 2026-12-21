@@ -27,8 +27,15 @@ stdenv.mkDerivation {
     hash = "sha256-obczZbf/oH4xGaVvp3y3ZyDdYhZnxlCWvL0irgEYIi0=";
   };
 
-  # pam_wrapper is only needed for the (disabled) test suite and isn't in nixpkgs
+  # pam_wrapper is only needed for the (disabled) test suite and isn't in nixpkgs.
+  #
+  # The timeout= parser only accepts 2 digits (max 99s), and timeout=-1
+  # ("infinite") is broken: ULONG_MAX - now() overflows the int64 wait time
+  # and verification ends immediately. Allow up to 6 digits instead so a lock
+  # screen can keep listening for hours.
   postPatch = ''
+    substituteInPlace pam/pam_fprintd.c \
+      --replace-fail "strlen (TIMEOUT_MATCH) + 2" "strlen (TIMEOUT_MATCH) + 6"
     substituteInPlace meson.build \
       --replace-fail "dependency('pam_wrapper', required: get_option('pam'))" \
                      "dependency('pam_wrapper', required: false)"
