@@ -156,7 +156,8 @@ in {
           workspace_axis = "vertical";
         };
         "eDP-1" = {
-          mode = "2880x1920@120";
+          # 60Hz for battery life; switch back to @120 for smoothness
+          mode = "2880x1920@60";
           scale = 2.0;
           position = [0 0];
           workspace_axis = "vertical";

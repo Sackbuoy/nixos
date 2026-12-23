@@ -66,7 +66,7 @@
 
     // Framework built-in display
     output "BOE NE135A1M-NY1 Unknown" {
-        mode "2880x1920@120.000"
+        mode "2880x1920@60.001" // 60Hz for battery
         scale 2.0
         position x=0 y=0
     }

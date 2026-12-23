@@ -35,7 +35,7 @@ in {
       # different port -> which is why im using descriptions
       # I use the built in display as 0x0,
       monitor = [
-        "desc:$frameworkDisplay, 2880x1920@120, 0x0, 2" # built in display(framework)
+        "desc:$frameworkDisplay, 2880x1920@60, 0x0, 2" # built in display(framework); 60Hz for battery
         "desc:$homeMonRight, 1920x1080, -1920x0, 1" # Right
         "desc:$homeMonLeft, 1920x1080, -3840x0, 1" # Left
 

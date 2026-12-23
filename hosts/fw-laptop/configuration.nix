@@ -56,12 +56,15 @@
     };
 
     # Power management for laptop
+    # power-profiles-daemon; auto-switches power-saver (boost off) on battery
+    # and performance on AC. Override per session with `powerprofilesctl set`.
     power = {
       enable = true;
-      batteryGovernor = "powersave";
-      batteryTurbo = "never";
-      chargerGovernor = "performance";
-      chargerTurbo = "auto";
+      backend = "power-profiles-daemon";
+      ppd = {
+        batteryProfile = "power-saver";
+        acProfile = "performance";
+      };
     };
 
     # Fingerprint reader (Goodix, Framework 13 AMD)
