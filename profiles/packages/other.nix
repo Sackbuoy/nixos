@@ -78,4 +78,5 @@ with pkgs; [
   _1password-cli
 
   localsend
+  tor-browser
 ]

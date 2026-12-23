@@ -14,6 +14,22 @@
   programs.noctalia-shell = {
     enable = true;
 
+    # The lock screen always shows a generic "Enter your password..." and
+    # ignores the PAM prompt text. Show a fingerprint hint only when the prompt
+    # comes from pam-fprint-grosshack ("Enter Password or Place finger on
+    # fingerprint reader:"), i.e. when the reader is actually listening. When
+    # it isn't (e.g. fprintd aborted the scan during a suspend), the prompt
+    # falls through to pam_unix's "Password:" and the generic text is shown.
+    package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+      postPatch =
+        (old.postPatch or "")
+        + ''
+          substituteInPlace Modules/LockScreen/LockContext.qml \
+            --replace-fail 'infoMessage = I18n.tr("lock-screen.password");' \
+                           'infoMessage = /finger/i.test(message) ? "Enter your password or touch the fingerprint sensor" : I18n.tr("lock-screen.password");'
+        '';
+    });
+
     # Initial settings only, used when ~/.config/noctalia/settings.json is
     # missing; after that Noctalia's settings UI owns the file (see the
     # noctaliaSeedSettings activation below).
@@ -109,7 +125,7 @@
         enabled = true;
         screenOffTimeout = 600; # 10 minutes
         lockTimeout = 660; # 11 minutes
-        suspendTimeout = 1800; # 30 minutes
+        suspendTimeout = 3600; # 1 hour (fingerprint unlock stops working after a suspend)
         fadeDuration = 5;
       };
 
