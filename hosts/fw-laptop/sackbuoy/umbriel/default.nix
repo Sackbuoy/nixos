@@ -177,6 +177,7 @@ in {
         # sidebar) instead of the compositor-owned gap. Keep in sync with
         # gap/border_width.
         struts.left = -3;
+        struts.right = -3;
       };
 
       # ── Appearance ─────────────────────────────────────────────
@@ -256,114 +257,114 @@ in {
         # ── Workspaces 1-9 on the focused output (as in niri) ──────
         # Alt+N focuses workspace N; Alt+Shift+N moves the window there.
         lib.listToAttrs (lib.concatMap (n: let
-            i = toString n;
-          in [
-            (lib.nameValuePair "Alt+${i}" "workspace-switch --index ${i}")
-            (lib.nameValuePair "Alt+Shift+${i}" "window-move-to-workspace --index ${i}")
-          ]) (lib.range 1 9))
+          i = toString n;
+        in [
+          (lib.nameValuePair "Alt+${i}" "workspace-switch --index ${i}")
+          (lib.nameValuePair "Alt+Shift+${i}" "window-move-to-workspace --index ${i}")
+        ]) (lib.range 1 9))
         // {
-        "Mod+Return" = {
-          action = "spawn foot";
-          repeat = false;
-        };
-        "Mod+Space" = noctalia "launcher toggle";
-        # Clipboard history (as in niri)
-        "Mod+V" = {
-          action = noctalia "launcher clipboard";
-          repeat = false;
-        };
-        "Mod+E" = {
-          action = "spawn luciole";
-          repeat = false;
-        };
+          "Mod+Return" = {
+            action = "spawn foot";
+            repeat = false;
+          };
+          "Mod+Space" = noctalia "launcher toggle";
+          # Clipboard history (as in niri)
+          "Mod+V" = {
+            action = noctalia "launcher clipboard";
+            repeat = false;
+          };
+          "Mod+E" = {
+            action = "spawn luciole";
+            repeat = false;
+          };
 
-        # Capture: drag a region or click a window (Esc cancels). Shift = clipboard.
-        "Mod+P" = {
-          action = "spawn ${lib.getExe screengrab} shot file";
-          repeat = false;
-        };
-        "Mod+Shift+P" = {
-          action = "spawn ${lib.getExe screengrab} shot clip";
-          repeat = false;
-        };
-        "Mod+R" = {
-          action = "spawn ${lib.getExe screengrab} record file";
-          repeat = false;
-        };
-        "Mod+Shift+R" = {
-          action = "spawn ${lib.getExe screengrab} record clip";
-          repeat = false;
-        };
-        "Mod+C" = {
-          action = "window-close";
-          repeat = false;
-        };
-        "Mod+O" = {
-          action = "overview-toggle";
-          repeat = false;
-        };
-        "Mod+Shift+Q" = "session-quit";
-        "Mod+Shift+Slash" = "cheatsheet-toggle";
-        "Ctrl+Alt+L" = noctalia "lockScreen lock";
+          # Capture: drag a region or click a window (Esc cancels). Shift = clipboard.
+          "Mod+P" = {
+            action = "spawn ${lib.getExe screengrab} shot file";
+            repeat = false;
+          };
+          "Mod+Shift+P" = {
+            action = "spawn ${lib.getExe screengrab} shot clip";
+            repeat = false;
+          };
+          "Mod+R" = {
+            action = "spawn ${lib.getExe screengrab} record file";
+            repeat = false;
+          };
+          "Mod+Shift+R" = {
+            action = "spawn ${lib.getExe screengrab} record clip";
+            repeat = false;
+          };
+          "Mod+C" = {
+            action = "window-close";
+            repeat = false;
+          };
+          "Mod+O" = {
+            action = "overview-toggle";
+            repeat = false;
+          };
+          "Mod+Shift+Q" = "session-quit";
+          "Mod+Shift+Slash" = "cheatsheet-toggle";
+          "Ctrl+Alt+L" = noctalia "lockScreen lock";
 
-        "Mod+F" = {
-          action = "window-toggle-fullscreen";
-          repeat = false;
-        };
+          "Mod+F" = {
+            action = "window-toggle-fullscreen";
+            repeat = false;
+          };
 
-        # ── Focus (vim-style; J/K cross into the workspace below/above) ──
-        "Mod+H" = "window-focus-left";
-        "Mod+J" = "window-focus-or-workspace-down";
-        "Mod+K" = "window-focus-or-workspace-up";
-        "Mod+L" = "window-focus-right";
+          # ── Focus (vim-style; J/K cross into the workspace below/above) ──
+          "Mod+H" = "window-focus-left";
+          "Mod+J" = "window-focus-or-workspace-down";
+          "Mod+K" = "window-focus-or-workspace-up";
+          "Mod+L" = "window-focus-right";
 
-        # ── Move windows (J/K carry the window into the next workspace) ──
-        "Mod+Shift+H" = "window-move-left";
-        "Mod+Shift+J" = "window-move-or-workspace-down";
-        "Mod+Shift+K" = "window-move-or-workspace-up";
-        "Mod+Shift+L" = "window-move-right";
+          # ── Move windows (J/K carry the window into the next workspace) ──
+          "Mod+Shift+H" = "window-move-left";
+          "Mod+Shift+J" = "window-move-or-workspace-down";
+          "Mod+Shift+K" = "window-move-or-workspace-up";
+          "Mod+Shift+L" = "window-move-right";
 
-        # ── Monitors: focus / move window ──────────────────────────
-        "Ctrl+Shift+H" = "output-focus-left";
-        "Ctrl+Shift+L" = "output-focus-right";
-        "Ctrl+Shift+Mod+H" = "window-move-to-output-left";
-        "Ctrl+Shift+Mod+L" = "window-move-to-output-right";
+          # ── Monitors: focus / move window ──────────────────────────
+          "Ctrl+Shift+H" = "output-focus-left";
+          "Ctrl+Shift+L" = "output-focus-right";
+          "Ctrl+Shift+Mod+H" = "window-move-to-output-left";
+          "Ctrl+Shift+Mod+L" = "window-move-to-output-right";
 
-        "XF86AudioMute" = {
-          action = noctalia "volume muteOutput";
-          allow_when_locked = true;
-          repeat = false;
+          "XF86AudioMute" = {
+            action = noctalia "volume muteOutput";
+            allow_when_locked = true;
+            repeat = false;
+          };
+          "XF86AudioRaiseVolume" = {
+            action = noctalia "volume increase";
+            allow_when_locked = true;
+          };
+          "XF86AudioLowerVolume" = {
+            action = noctalia "volume decrease";
+            allow_when_locked = true;
+          };
+          "XF86MonBrightnessUp" = {
+            action = noctalia "brightness increase";
+            allow_when_locked = true;
+          };
+          "XF86MonBrightnessDown" = {
+            action = noctalia "brightness decrease";
+            allow_when_locked = true;
+          };
+          "XF86AudioPlay" = {
+            action = noctalia "media playPause";
+            allow_when_locked = true;
+            repeat = false;
+          };
+          "XF86AudioNext" = {
+            action = noctalia "media next";
+            allow_when_locked = true;
+          };
+          "XF86AudioPrev" = {
+            action = noctalia "media previous";
+            allow_when_locked = true;
+          };
         };
-        "XF86AudioRaiseVolume" = {
-          action = noctalia "volume increase";
-          allow_when_locked = true;
-        };
-        "XF86AudioLowerVolume" = {
-          action = noctalia "volume decrease";
-          allow_when_locked = true;
-        };
-        "XF86MonBrightnessUp" = {
-          action = noctalia "brightness increase";
-          allow_when_locked = true;
-        };
-        "XF86MonBrightnessDown" = {
-          action = noctalia "brightness decrease";
-          allow_when_locked = true;
-        };
-        "XF86AudioPlay" = {
-          action = noctalia "media playPause";
-          allow_when_locked = true;
-          repeat = false;
-        };
-        "XF86AudioNext" = {
-          action = noctalia "media next";
-          allow_when_locked = true;
-        };
-        "XF86AudioPrev" = {
-          action = noctalia "media previous";
-          allow_when_locked = true;
-        };
-      };
     };
   };
 }

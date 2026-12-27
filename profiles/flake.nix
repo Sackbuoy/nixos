@@ -35,7 +35,6 @@
           allowUnfreePredicate = pkg:
             builtins.elem (nixpkgs.lib.getName pkg) [
               "slack"
-              "teams-for-linux"
               "discord"
               "discord-unwrapped"
               "spotify"

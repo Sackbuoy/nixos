@@ -93,6 +93,13 @@
     };
   };
 
+  # Re-enable panel self-refresh (saves ~0.3-1W on a static screen).
+  # nixos-hardware disables it for the 7840U flip_done/DMCUB freeze
+  # (drm/amd#4141), fixed by AMD commits backported in 7.1.6 and 7.1.8.
+  # If the display freezes, check `journalctl -k -b -1 | grep -i dmcub`
+  # and remove this line.
+  hardware.amdgpu.dcDebugMask.disablePsr = false;
+
   # ============================================================================
   # Bootloader
   # ============================================================================

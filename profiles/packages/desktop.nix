@@ -29,5 +29,6 @@ in
       cryptsetup
       proton-vpn
       mpv
+      teams-for-linux
     ]
   )
