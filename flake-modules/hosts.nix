@@ -8,7 +8,7 @@
 }: let
   # Map of hosts to their users
   hostUsers = {
-    fw-laptop = ["sackbuoy"];
+    fw-laptop = ["sackbuoy" "liz"];
     Camerons-MacBook-Pro = ["cameronkientz"];
   };
 

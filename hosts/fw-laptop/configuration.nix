@@ -76,6 +76,8 @@
       enable = true;
       capsLockBehavior = "escape-meta";
       swapEscapeCapsLock = true;
+      # Stock Caps Lock/Escape while liz is the active user
+      plainUsers = ["liz"];
     };
 
     # Desktop environment
@@ -86,6 +88,16 @@
       defaultFileManager = "dev.noctalia.luciole.desktop";
       hyprland.enable = true;
       niri.enable = true; # kept as a fallback session
+      cosmic = {
+        enable = true; # liz's desktop
+        # Chrome is liz's; anyone without it falls through to Zen.
+        defaultApplications = lib.genAttrs [
+          "text/html"
+          "application/xhtml+xml"
+          "x-scheme-handler/http"
+          "x-scheme-handler/https"
+        ] (_: ["google-chrome.desktop" "zen.desktop"]);
+      };
       umbriel = {
         enable = true;
         setAsDefault = true;
@@ -130,6 +142,16 @@
     extraGroups = ["networkmanager" "wheel" "docker" "dialout" "incus-admin"];
   };
 
+  # Guest-ish account for Liz: no wheel, so no sudo or system changes.
+  # Set the password with `sudo passwd liz`. She picks her desktop (COSMIC,
+  # or any other session enabled above) at the login screen.
+  users.users.liz = {
+    isNormalUser = true;
+    description = "Liz";
+    shell = pkgs.bashInteractive;
+    extraGroups = ["networkmanager"];
+  };
+
   # ============================================================================
   # Programs
   # ============================================================================
@@ -169,8 +191,16 @@
   services.resolved.enable = true;
 
   services.openssh.enable = true;
-  services.printing.enable = false;
-  services.flatpak.enable = false;
+  # Printing: driverless IPP printers on the network are found via mDNS and
+  # added automatically (cups-browsed), so no admin step is needed.
+  services.printing = {
+    enable = true;
+    drivers = [pkgs.gutenprint];
+  };
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+  };
   services.fwupd.enable = true;
   services.rpcbind.enable = true;
   services.bootvine.enable = true;
@@ -206,6 +236,10 @@
   fonts.packages = [
     pkgs.maple-mono.NF
     pkgs.nerd-fonts.symbols-only
+    # Microsoft document fonts (Times New Roman, Arial, Calibri, ...) so
+    # class documents render as intended
+    pkgs.corefonts
+    pkgs.vista-fonts
   ];
 
   # ============================================================================
