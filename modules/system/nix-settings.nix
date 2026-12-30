@@ -33,6 +33,25 @@ in {
         default = "7d";
         description = "Delete generations older than this";
       };
+
+      keep = mkOption {
+        type = types.int;
+        default = 3;
+        description = "Always keep at least this many generations of each profile";
+      };
+    };
+
+    optimise = mkOption {
+      type = types.bool;
+      default = true;
+      description = "Deduplicate the Nix store weekly (hard-links identical files)";
+    };
+
+    flake = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "Path to this flake, exported as NH_FLAKE so `nh os switch` needs no argument";
+      example = "/home/me/.config/nixos";
     };
 
     trustedUsers = mkOption {
@@ -50,19 +69,32 @@ in {
   };
 
   config = {
+    # Garbage collection runs through nh rather than nix.gc: `nh clean all`
+    # also prunes user profiles (home-manager, `nix profile`) under
+    # ~/.local/state, which root's nix-collect-garbage never touches, and
+    # stale gcroots (result links, direnv). It also runs the GC afterwards.
+    programs.nh = {
+      enable = true;
+      flake = cfg.flake;
+      clean = mkIf cfg.gc.enable {
+        enable = true;
+        dates = cfg.gc.frequency;
+        extraArgs = "--keep-since ${cfg.gc.olderThan} --keep ${toString cfg.gc.keep}";
+      };
+    };
+
     nix = mkMerge [
+      {
+        optimise = {
+          automatic = cfg.optimise;
+          dates = ["weekly"];
+        };
+      }
+
       (mkIf cfg.enableFlakes {
         extraOptions = ''
           experimental-features = nix-command flakes
         '';
-      })
-
-      (mkIf cfg.gc.enable {
-        gc = {
-          automatic = true;
-          dates = cfg.gc.frequency;
-          options = "--delete-older-than ${cfg.gc.olderThan}";
-        };
       })
 
       (mkIf (cfg.trustedUsers != []) {

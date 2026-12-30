@@ -31,6 +31,14 @@ in {
         # Start dockerd on first use (docker.socket) instead of at boot.
         # Note: containers with a restart policy won't come back on boot.
         enableOnBoot = false;
+        # Weekly `docker system prune`: stopped containers, unused networks,
+        # build cache, and images no container has used for a week.
+        # Volumes are kept (allVolumes stays off).
+        autoPrune = {
+          enable = true;
+          dates = "weekly";
+          flags = ["--all" "--filter" "until=168h"];
+        };
       };
 
       podman = mkIf (cfg.backend == "podman") {

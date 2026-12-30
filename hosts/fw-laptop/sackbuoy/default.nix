@@ -103,6 +103,15 @@
     };
   };
 
+  # Delete anything in ~/.cache not used for 30 days (systemd-tmpfiles-clean,
+  # daily). Apps rebuild what they need. Skipped: caches that break when
+  # files vanish from inside them (nix's git-backed fetch cache, uv's index).
+  systemd.user.tmpfiles.rules = [
+    "e %C - - - 30d"
+    "x %C/nix"
+    "x %C/uv"
+  ];
+
   # Session variables
   home.sessionVariables = {
     VISUAL = "nvim";

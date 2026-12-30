@@ -30,7 +30,9 @@
         enable = true;
         olderThan = "7d";
         frequency = "daily";
+        keep = 3; # always keep the 3 newest of each profile, however old
       };
+      flake = "/home/sackbuoy/.config/nixos"; # NH_FLAKE for `nh os switch`
       trustedUsers = ["root" "sackbuoy"];
       allowUnfree = true;
     };
@@ -117,6 +119,8 @@
   # ============================================================================
 
   boot.loader.systemd-boot.enable = true;
+  # Only the newest 10 generations get a boot menu entry (keeps /boot from filling)
+  boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.initrd.systemd.enable = true;
