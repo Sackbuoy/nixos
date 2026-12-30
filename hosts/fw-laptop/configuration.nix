@@ -86,7 +86,7 @@
       defaultBrowser = "zen.desktop";
       defaultEmailClient = "proton-mail.desktop";
       defaultFileManager = "dev.noctalia.luciole.desktop";
-      hyprland.enable = true;
+      hyprland.enable = false; # unused; config kept in modules/system/desktop/hyprland.nix and sackbuoy/hypr
       niri.enable = true; # kept as a fallback session
       cosmic = {
         enable = true; # liz's desktop
@@ -254,7 +254,7 @@
     ripgrep
     libgcc
     tailscale
-    wayle
+    # wayle # replaced by Noctalia
     libnotify
     glib
     libcap

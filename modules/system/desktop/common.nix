@@ -57,11 +57,6 @@ in {
         "x-scheme-handler/mailto" = cfg.defaultEmailClient;
         "x-scheme-handler/proton-inbox" = cfg.defaultEmailClient;
 
-        # claude:// deep links (Claude Desktop sign-in "Open Claude" button).
-        # claude-desktop is installed via `nix profile`, which doesn't build a
-        # mimeinfo.cache, so its MimeType= alone isn't picked up.
-        "x-scheme-handler/claude" = "claude-desktop.desktop";
-
         "inode/directory" = cfg.defaultFileManager;
 
         "video/mp4" = "mpv.desktop";

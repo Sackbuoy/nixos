@@ -16,7 +16,6 @@ with pkgs; [
 
   # AI/CLI tools
   claude-code
-  opencode-claude-auth
 
   # Protobuf & API
   # buf  # in nvim flake
@@ -36,7 +35,6 @@ with pkgs; [
   clang-tools
   wget
   yazi
-  insomnia
 
   # Fun/Learning
   typioca
@@ -46,12 +44,7 @@ with pkgs; [
 
   slides
 
-  wireshark
-
   nmap
-  metasploit
-  hashcat
-
   wireguard-tools
   wireguard-go
   wireguard-ui

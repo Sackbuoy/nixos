@@ -16,19 +16,13 @@ in
     with pkgs; [
       signal-desktop
       protonmail-desktop
-      spotify-player
       discord-wrapped
       zoom-us
       slack
-      spotify
-      brave
-      prismlauncher
-      motrix
       ffmpeg
       handbrake
       cryptsetup
       proton-vpn
       mpv
-      teams-for-linux
     ]
   )
