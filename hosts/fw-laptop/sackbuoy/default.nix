@@ -118,6 +118,11 @@
     EDITOR = "nvim";
     NIXOS_OZONE_WL = "1";
     NIXPKGS_ALLOW_UNFREE = "0";
+    # Proton Pass CLI: keep its local key in gnome-keyring (Secret Service)
+    # instead of the kernel keyring. The greetd login creates no session
+    # keyring (no pam_keyinit), and the fallback user-session keyring can't
+    # read possessor-only keys, so the default fails with AccessDenied.
+    PROTON_PASS_LINUX_KEYRING = "dbus";
   };
 
   # Firefox

@@ -72,4 +72,5 @@ with pkgs; [
 
   localsend
   tor-browser
+  proton-pass-cli
 ]
