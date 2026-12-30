@@ -1,15 +1,5 @@
-# Work profile - packages for work development environment
+# Work-only packages (combined with shared in ./default.nix)
 {packages}:
-with packages;
-  go
-  ++ kubernetes
-  ++ terraform
-  ++ cli
-  ++ workflow
-  ++ nix
-  ++ python
-  ++ web
-  ++ zig
-  ++ haskell
-  ++ rust
-  ++ other
+with packages.work;
+  terraform
+  ++ work-misc

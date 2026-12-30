@@ -1,5 +1,7 @@
-# Package sets aggregator
-# Import all package categories and expose them as an attribute set
+# Package sets aggregator, grouped by the profile they belong to:
+#   shared/   - installed on every machine (included in both work and personal)
+#   work/     - work machine only
+#   personal/ - personal machine only
 #
 # BOUNDARY RULE:
 #   This flake (profiles/) owns: language runtimes, dev/cloud CLI tools, desktop apps
@@ -12,22 +14,33 @@
 # When adding a new tool, ask: "Do I need this outside of neovim?"
 #   YES → put it here    NO → put it in nvim/flake.nix
 # Does the LSP need to match compiler ABI? → put BOTH here
-# {pkgs, pkgs-23-11}: {
-{pkgs}: {
-  # go = import ./go.nix {inherit pkgs pkgs-23-11;};
-  go = import ./go.nix {inherit pkgs;};
-  python = import ./python.nix {inherit pkgs;};
-  web = import ./web.nix {inherit pkgs;};
-  kubernetes = import ./kubernetes.nix {inherit pkgs;};
-  ansible = import ./ansible.nix {inherit pkgs;};
-  terraform = import ./terraform.nix {inherit pkgs;};
-  cli = import ./cli.nix {inherit pkgs;};
-  workflow = import ./workflow.nix {inherit pkgs;};
-  nix = import ./nix.nix {inherit pkgs;};
-  zig = import ./zig.nix {inherit pkgs;};
-  haskell = import ./haskell.nix {inherit pkgs;};
-  rust = import ./rust.nix {inherit pkgs;};
-  other = import ./other.nix {inherit pkgs;};
-  desktop = import ./desktop.nix {inherit pkgs;};
-  misc-linux = import ./misc-linux.nix {inherit pkgs;};
+{pkgs}: let
+  imp = file: import file {inherit pkgs;};
+in {
+  shared = {
+    cli = imp ./shared/cli.nix;
+    go = imp ./shared/go.nix;
+    python = imp ./shared/python.nix;
+    rust = imp ./shared/rust.nix;
+    web = imp ./shared/web.nix;
+    nix = imp ./shared/nix.nix;
+    workflow = imp ./shared/workflow.nix;
+    kubernetes = imp ./shared/kubernetes.nix;
+    dev-misc = imp ./shared/dev-misc.nix;
+  };
+
+  work = {
+    terraform = imp ./work/terraform.nix;
+    work-misc = imp ./work/work-misc.nix;
+  };
+
+  personal = {
+    zig = imp ./personal/zig.nix;
+    haskell = imp ./personal/haskell.nix;
+    ansible = imp ./personal/ansible.nix;
+    desktop = imp ./personal/desktop.nix;
+    misc-linux = imp ./personal/misc-linux.nix;
+    meshtastic = imp ./personal/meshtastic.nix; # defined but not in the personal profile
+    personal-misc = imp ./personal/personal-misc.nix;
+  };
 }

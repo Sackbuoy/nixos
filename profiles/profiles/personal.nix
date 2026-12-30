@@ -1,17 +1,9 @@
-# Personal profile - packages for personal development environment
+# Personal-only packages (combined with shared in ./default.nix)
 {packages}:
-with packages;
-  go
-  ++ misc-linux
-  ++ ansible
-  ++ python
-  ++ kubernetes
-  ++ web
-  ++ cli
-  ++ workflow
-  ++ nix
-  ++ other
-  ++ zig
+with packages.personal;
+  zig
   ++ haskell
-  ++ rust
+  ++ ansible
   ++ desktop
+  ++ misc-linux
+  ++ personal-misc

@@ -5,4 +5,5 @@ with pkgs; [
   cabal-install
   stack
   haskell-language-server
+  haskellPackages.runghc
 ]

@@ -10,5 +10,6 @@ with pkgs; [
   stern
   cilium-cli
   hubble
+  k9s
   # helm-ls
 ]

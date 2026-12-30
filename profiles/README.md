@@ -14,24 +14,22 @@ experimental-features = nix-command flakes
 
 ## Available Profiles
 
-| Profile    | Description                                      |
-|------------|--------------------------------------------------|
-| `work`     | Work development environment (Go, Kubernetes, Terraform, CLI tools, etc.) |
-| `personal` | Personal development environment (Go, Python, Kubernetes, desktop apps, etc.) |
+| Profile    | Contents                    | Install on        |
+|------------|-----------------------------|-------------------|
+| `shared`   | Tools used on every machine | (base / testing)  |
+| `work`     | `shared` + work-only tools  | Work Mac          |
+| `personal` | `shared` + personal-only tools (Linux) | fw-laptop |
+
+`work` and `personal` already include `shared`, so each machine installs
+**exactly one** profile. `default` is `shared`.
 
 ## Usage
 
 ### Installing a Profile
 
 ```bash
-# Install the work profile
-nix profile install .#work
-
-# Install the personal profile
-nix profile install .#personal
-
-# Install the default profile (personal)
-nix profile install .
+nix profile install .#work       # work machine
+nix profile install .#personal   # personal machine
 ```
 
 ### Updating a Profile
@@ -42,8 +40,8 @@ To update packages to their latest versions:
 # Update the flake inputs
 nix flake update
 
-# Upgrade installed profiles
-nix profile upgrade '.*'
+# Upgrade the installed profile
+nix profile upgrade work      # or: personal
 ```
 
 ### Removing a Profile
@@ -72,45 +70,37 @@ nix shell .#work -c <command>
 
 ```
 .
-├── flake.nix          # Main flake definition
-├── flake.lock         # Locked dependencies
-├── packages/          # Package category definitions
-│   ├── default.nix    # Package aggregator
-│   ├── cli.nix        # CLI tools
-│   ├── desktop.nix    # Desktop applications
-│   ├── go.nix         # Go development tools
-│   ├── kubernetes.nix # Kubernetes tools
-│   ├── nix.nix        # Nix utilities
-│   ├── python.nix     # Python development tools
-│   ├── terraform.nix  # Terraform/IaC tools
-│   ├── web.nix        # Web development tools
-│   ├── workflow.nix   # Workflow/productivity tools
-│   └── other.nix      # Miscellaneous packages
-└── profiles/          # Profile definitions
-    ├── default.nix    # Profile aggregator
-    ├── work.nix       # Work profile composition
-    └── personal.nix   # Personal profile composition
+├── flake.nix              # Outputs: shared, work, personal (default = shared)
+├── packages/
+│   ├── default.nix        # Aggregator: packages.{shared,work,personal}.<set>
+│   ├── shared/            # cli, go, python, rust, web, nix, workflow, kubernetes, dev-misc
+│   ├── work/              # terraform, work-misc
+│   └── personal/          # zig, haskell, ansible, desktop, misc-linux, personal-misc
+│                          #   (meshtastic.nix is defined but not included)
+└── profiles/
+    ├── default.nix        # work = shared ++ work.nix; personal = shared ++ personal.nix
+    ├── shared.nix
+    ├── work.nix           # work-only sets
+    └── personal.nix       # personal-only sets
 ```
 
 ## Customization
 
 ### Adding New Packages
 
-1. Add the package to the appropriate category file in `packages/`
-2. The package will automatically be included in profiles that use that category
+Pick the folder by **where** you need it, then the file by topic:
 
-### Creating a New Profile
+- Needed on both machines → `packages/shared/`
+- Work only → `packages/work/`
+- Personal only → `packages/personal/`
 
-1. Create a new file in `profiles/` (e.g., `profiles/minimal.nix`)
-2. Import the desired package categories:
-   ```nix
-   {packages}:
-   with packages;
-     cli
-     ++ nix
-   ```
-3. Add the profile to `profiles/default.nix`
-4. Add a new output in `flake.nix`
+Don't put a package in more than one folder.
+
+### Adding a New Package Set
+
+1. Create the file in the right folder (e.g. `packages/personal/games.nix`)
+2. Register it in `packages/default.nix` under that folder's attribute set
+3. Add it to the matching `profiles/<name>.nix`
 
 ## Supported Systems
 

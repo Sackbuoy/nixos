@@ -55,10 +55,10 @@
 
       # Import profile definitions from ./profiles/
       profiles = import ./profiles {inherit packages;};
-    in {
-      default = pkgs.buildEnv {
-        name = "personal";
-        paths = profiles.personal;
+    in rec {
+      shared = pkgs.buildEnv {
+        name = "shared";
+        paths = profiles.shared;
       };
 
       work = pkgs.buildEnv {
@@ -70,6 +70,9 @@
         name = "personal";
         paths = profiles.personal;
       };
+
+      # Safe on any machine: never pulls in work- or personal-only packages
+      default = shared;
     });
   };
 }
