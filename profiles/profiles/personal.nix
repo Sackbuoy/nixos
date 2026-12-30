@@ -2,6 +2,7 @@
 {packages}:
 with packages;
   go
+  ++ misc-linux
   ++ ansible
   ++ python
   ++ kubernetes

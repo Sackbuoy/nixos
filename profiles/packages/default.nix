@@ -29,4 +29,5 @@
   rust = import ./rust.nix {inherit pkgs;};
   other = import ./other.nix {inherit pkgs;};
   desktop = import ./desktop.nix {inherit pkgs;};
+  misc-linux = import ./misc-linux.nix {inherit pkgs;};
 }
